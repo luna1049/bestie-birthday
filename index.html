@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Checkpoint 🛑</title>
+    <style>
+        /* Base Reset & Styling */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a, #1e1b4b);
+            color: #f8fafc;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+            min-height: 100vh;
+        }
+
+        /* Quiz Overlay Screen */
+        #quiz-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #090d16;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        .quiz-container {
+            background: #1e293b;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            border: 2px solid #334155;
+        }
+
+        .quiz-container h2 {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: #f1f5f9;
+        }
+
+        .quiz-container p {
+            color: #94a3b8;
+            margin-bottom: 25px;
+            font-size: 1rem;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: #334155;
+            color: #f1f5f9;
+            border: 1px solid #475569;
+            padding: 14px;
+            font-size: 1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+        }
+
+        .option-btn:hover {
+            background: #475569;
+            transform: scale(1.02);
+        }
+
+        /* Error Message Alert */
+        #error-msg {
+            color: #ef4444;
+            margin-top: 15px;
+            font-weight: 600;
+            min-height: 24px;
+            font-size: 0.95rem;
+        }
+
+        /* Main Website Content (Hidden initially) */
+        #main-content {
+            display: none;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            background: linear-gradient(to right, #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: #94a3b8;
+            max-width: 600px;
+            margin-bottom: 30px;
+        }
+
+        .scroll-btn {
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .scroll-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(139, 92, 246, 0.4);
+        }
+
+        /* Memory Gallery Section */
+        .section {
+            padding: 80px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .section h2 {
+            font-size: 2.5rem;
+            margin-bottom: 40px;
+            color: #f1f5f9;
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .photo-card {
+            background: #1e293b;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            transition: transform 0.3s ease;
+            border: 1px solid #334155;
+        }
+
+        .photo-card:hover {
+            transform: scale(1.03);
+        }
+
+        .photo-placeholder {
+            width: 100%;
+            height: 250px;
+            background: #334155;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #94a3b8;
+            font-style: italic;
+        }
+
+        .photo-card p {
+            padding: 15px;
+            font-size: 0.95rem;
+            color: #cbd5e1;
+        }
+
+        /* Interactive Surprise Card Section */
+        .surprise-container {
+            background: #1e293b;
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px dashed #a855f7;
+            cursor: pointer;
+        }
+
+        .hidden-message {
+            display: none;
+            margin-top: 20px;
+            line-height: 1.6;
+            color: #e2e8f0;
+        }
+
+        /* Confetti Canvas */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Falling Confetti -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- TRICKY QUIZ GATEWAY -->
+    <div id="quiz-screen">
+        <div class="quiz-container">
+            <h2 id="quiz-question">Security Check 🔐</h2>
+            <p id="quiz-progress">Question 1 of 3</p>
+            
+            <div class="options-grid" id="options-container">
+                <!-- Options dynamically loaded via JavaScript -->
+            </div>
+            
+            <p id="error-msg"></p>
+        </div>
+    </div>
+
+    <!-- MAIN CELEBRATION WEBSITE -->
+    <div id="main-content">
+        <section class="hero">
+            <h1>Access Granted! Happy Birthday! 🥳</h1>
+            <p>You proved you are indeed my true best friend. Welcome to your personal corner of the internet today!</p>
+            <a href="#memories" class="scroll-btn">Unlock Memories ✨</a>
+        </section>
+
+        <section id="memories" class="section">
+            <h2>Our Core Memories</h2>
+            <div class="gallery">
+                <div class="photo-card">
+                    <div class="photo-placeholder">📸 Our Craziest Picture</div>
+                    <p>That day we managed to get into total chaos and still survived.</p>
+                </div>
+                <div class="photo-card">
+                    <div class="photo-placeholder">📸 The Late Night Hangout</div>
+                    <p>Endless conversations where we fixed all of the world's problems.</p>
+                </div>
+                <div class="photo-card">
+                    <div class="photo-placeholder">📸 Another Epic Day</div>
+                    <p>Proof that no matter where we go, we bring the fun with us.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>A Special Message for You</h2>
+            <div class="surprise-container" onclick="revealMessage()">
+                <h3 id="click-prompt" style="color: #ec4899;">📩 Click to open your final letter</h3>
+                <div id="birthday-letter" class="hidden-message">
+                    <p><strong>Dear Bestie,</strong></p><br>
+                    <p>You actually cleared the test! Thank you for always being the most reliable, hilarious, and genuinely supportive person in my life. I hope this year brings you massive milestones, immense happiness, and everything you are working so hard to achieve. Let's make this year unforgettable! 🥂</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // QUIZ DATA CONFIGURATION
+        // Feel free to change the questions, options, and correct answers!
+        const quizData = [
+            {
+                question: "First, let's verify identity. What is my biggest daily habit or absolute favorite thing?",
+                options: ["Sleeping 12 hours straight", "Always studying/working on formulas", "Overthinking simple choices", "Drinking too much tea/coffee"],
+                correct: 1 // Index of correct option (starts from 0)
+            },
+            {
+                question: "If we are ordering food together, what are we most likely to argue about?",
+                options: ["Who pays the bill", "Spicy vs Non-Spicy food", "What place to order from", "Eating healthy vs eating junk food"],
+                correct: 2
+            },
+            {
+                question: "Final gatekeeper question: Am I an easy person to track down or handle?",
+                options: ["Yes, completely predictable.", "No, highly tricky and complicated!", "Somewhere safely in the middle.", "Depends entirely on the weather."],
+                correct: 1
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+
+        function loadQuestion() {
+            const currentQuiz = quizData[currentQuestionIndex];
+            document.getElementById('quiz-question').innerText = currentQuiz.question;
+            document.getElementById('quiz-progress').innerText = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+            document.getElementById('error-msg').innerText = "";
+
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = "";
+
+            currentQuiz.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'option-btn';
+                button.innerText = option;
+                button.onclick = () => checkAnswer(index);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function checkAnswer(selectedIndex) {
+            const currentQuiz = quizData[currentQuestionIndex];
+            const errorElement = document.getElementById('error-msg');
+
+            if (selectedIndex === currentQuiz.correct) {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < quizData.length) {
+                    loadQuestion();
+                } else {
+                    // Quiz Completed successfully!
+                    unlockWebsite();
+                }
+            } else {
+                // Wrong Answer Responses
+                const funnyRoasts = [
+                    "Wrong! Are you sure you're my best friend? 🤔",
+                    "A real best friend wouldn't pick that answer. Try again! 😂",
+                    "Access Denied! Think harder! ❌",
+                    "Ouch, that's not it at all! 🔍"
+                ];
+                errorElement.innerText = funnyRoasts[Math.floor(Math.random() * funnyRoasts.length)];
+            }
+        }
+
+        function unlockWebsite() {
+            const quizScreen = document.getElementById('quiz-screen');
+            const mainContent = document.getElementById('main-content');
+
+            // Fade out quiz screen
+            quizScreen.style.opacity = '0';
+            quizScreen.style.visibility = 'hidden';
+
+            // Reveal main site
+            mainContent.style.display = 'block';
+            setTimeout(() => {
+                mainContent.style.opacity = '1';
+                startConfetti(); // Immediate celebration confetti!
+            }, 50);
+        }
+
+        // Initialize first question on load
+        loadQuestion();
+
+        // Final letter reveal mechanics
+        function revealMessage() {
+            const letter = document.getElementById('birthday-letter');
+            const prompt = document.getElementById('click-prompt');
+            
+            if (letter.style.display === 'none' || letter.style.display === '') {
+                letter.style.display = 'block';
+                prompt.innerText = "💌 Closed with Love";
+                startConfetti();
+            } else {
+                letter.style.display = 'none';
+                prompt.innerText = "📩 Click to open your final letter";
+            }
+        }
+
+        // Falling confetti mechanics
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let confetti = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function startConfetti() {
+            confetti = [];
+            for (let i = 0; i < 120; i++) {
+                confetti.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    r: Math.random() * 6 + 4,
+                    d: Math.random() * canvas.height,
+                    color: `hsl(${Math.random() * 360}, 100%, 70%)`,
+                    tilt: Math.random() * 10 - 5,
+                    tiltAngleIncremental: Math.random() * 0.07 + 0.02,
+                    tiltAngle: 0
+                });
+            }
+            animateConfetti();
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            let remaining = false;
+
+            confetti.forEach((p) => {
+                p.tiltAngle += p.tiltAngleIncremental;
+                p.y += (Math.cos(p.d) + 3 + p.r / 2) / 2;
+                p.x += Math.sin(p.tiltAngle);
+                p.tilt = Math.sin(p.tiltAngle - p.r / 2) * 5;
+
+                if (p.y < canvas.height) remaining = true;
+
+                ctx.beginPath();
+                ctx.lineWidth = p.r;
+                ctx.strokeStyle = p.color;
+                ctx.moveTo(p.x + p.tilt + p.r / 2, p.y);
+                ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r / 2);
+                ctx.stroke();
+            });
+
+            if (remaining) {
+                requestAnimationFrame(animateConfetti);
+            } else {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+        }
+    </script>
+</body>
+</html>
